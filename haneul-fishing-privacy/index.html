@@ -23,7 +23,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <h2>1. 요약</h2>
 <ul>
 <li>게임은 회원가입 없이 이용할 수 있습니다. 게임 플레이 중 이름·이메일·전화번호·정확한 위치·연락처·사진을 입력받지 않습니다. 광고와 결제에서 처리하는 정보는 2항에 설명합니다.</li>
-<li>게임 진행 기록은 기기에 저장됩니다. 이 버전에서는 Google Play 게임즈 클라우드 저장을 사용할 수 없습니다. 결제 확인 서버는 중복 지급 방지와 환불 회수에 필요한 원장을 보관합니다.</li>
+<li>게임 진행 기록은 기기에 저장됩니다. Play 게임즈를 지원하는 Android 버전에서는 로그인 후 클라우드 백업을 선택할 수 있습니다. 결제 확인 서버는 중복 지급 방지와 환불 회수에 필요한 원장을 보관합니다.</li>
 <li>안드로이드 앱은 보상형 광고(Google AdMob)와 인앱 결제(Google Play 결제)를 사용하며, 이 과정에서 Google 등이 아래 정보를 처리할 수 있습니다.</li>
 </ul>
 
@@ -31,6 +31,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <table>
 <tr><th>구분</th><th>항목</th><th>목적</th><th>처리 주체 · 보유 기간</th></tr>
 <tr><td>게임 기록(기기 안)</td><td>레벨·골드·도감·장비·설정, 구매한 상품과 거래 번호, 뽑기권 출처·사용 기록 및 주문별 신화 지급과 회수 기록, 무료 뽑기권 받은 날짜, 알림 설정, 처음 실행 시각, 평점 요청 횟수</td><td>게임 진행, 같은 구매·보상의 중복 지급 방지, 평점 요청 시점 결정</td><td>앱 삭제 또는 앱 데이터 삭제 시까지 기기에 저장. 기기 백업과 기록 옮기기는 5항, 구매 확인·환불에 쓰이는 정보는 아래 해당 행 참조</td></tr>
+<tr><td>Play 게임즈와 저장된 게임 (지원하는 Android 앱)</td><td>로그인 상태, 게임별 플레이어 ID, 표시 이름. 백업 시 레벨·포획 수·도감·장비·설정·플레이 이력, 보유 재화, 주문 및 구매 토큰이 포함될 수 있는 거래·환불·보상 기록과 저장 시각</td><td>계정 확인, 기기 간 이어하기, 중복 지급 및 잘못된 덮어쓰기 방지</td><td>Google Play 게임즈가 계정별로 저장하며 삭제와 보관은 Google 정책에 따릅니다. 연결한 플레이어 ID와 복구용 사본은 앱 데이터 삭제 또는 제거 시까지 기기에 남을 수 있습니다.</td></tr>
 <tr><td>보상형 광고 (앱만)</td><td>광고 ID·앱 세트 ID 등 기기 식별자, 기기·앱 정보, IP 주소(대략적 위치 추정), 광고 상호작용, 진단·성능 정보, 광고 동의 상태</td><td>광고 제공·측정·부정 방지, 동의 관리</td><td>Google(AdMob·사용자 메시지 플랫폼 UMP)이 Google 정책에 따라 처리·보유</td></tr>
 <tr><td>인앱 결제 (앱만)</td><td>결제 수단·계정 정보</td><td>상품 결제</td><td>Google Play가 처리 · 개발자는 카드·계좌 등 결제 정보를 받지 않음</td></tr>
 <tr><td>결제 확인 (앱만)</td><td>구매 검증 요청에서 상품 ID, 거래 플랫폼, Google Play 구매 토큰, 첫 검증 때 기기에서 생성한 무작위 설치 식별자를 보냅니다. 멤버십 만료를 처리할 때는 구매 토큰을 보냅니다. 서버는 구매 확인에 필요한 상품 ID와 토큰을 Google Play에 보내고, Google에서 받은 구매 시각·수량·상태와 주문 번호를 처리해 검증 결과를 앱에 돌려줍니다.</td><td>구매 확인, 설치 간 중복 지급 방지, 만료된 30일 멤버십의 재구매 처리</td><td>Cloudflare Workers가 처리합니다. 지급이 예약되는 거래는 Cloudflare Durable Objects의 지급 원장(DELIVERY)에 구매 토큰의 SHA-256 해시로 식별하고, 설치 식별자의 SHA-256 해시를 보관합니다. 이 원장에는 두 값의 원문을 저장하지 않으며 코드에 자동 삭제 기한이 없습니다. 조회·삭제 요청은 11항을 참고하세요.</td></tr>
@@ -52,17 +53,17 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <h2>4. 제3자 제공 및 처리 위탁</h2>
 <p>개발자는 개인정보를 판매하지 않습니다. 아래 서비스가 광고, 결제 확인·환불 회수와 같은 앱 기능에 필요한 정보를 처리합니다.</p>
 <ul>
-<li><b>Google LLC</b> (미국): AdMob 광고·UMP 동의, Google Play 결제, Google Play 인앱 평점 창. 앱 사용 중 네트워크로 전송되며 Google 정책에 따른 기간 동안 보유.</li>
+<li><b>Google LLC</b> (미국): AdMob 광고·UMP 동의, Google Play 결제, 인앱 평점 창, Play 게임즈 인증 및 저장된 게임. 앱 사용 중 네트워크로 전송되며 Google 정책에 따른 기간 동안 보유.</li>
 <li><b>Cloudflare, Inc.</b> (미국, 전 세계 서버): 결제 확인 서버를 운영하며 지급 원장과 환불 원장을 처리합니다. 이전 범위는 아래 항목을 참고하세요.</li>
 </ul>
 <p><b>개인정보의 국외 이전</b> (개인정보 보호법 제28조의8)</p>
-<ul><li><b>Google LLC (privacy.google.com의 문의 양식)</b><br>국가: 미국 등 Google 데이터센터 소재국<br>항목: 2항의 광고·결제 정보, 인앱 평점 정보, 광고 동의 확인에 필요한 기기·앱 정보와 IP 주소 및 이용자가 이메일로 보낸 문의 자료. 구매 검증에 필요한 상품 ID와 구매 토큰을 결제 서버가 Google Play에 보냅니다.<br>목적: 광고·동의 관리, 결제 확인·환불 처리, 평점 창, 문의 답변<br>시기·방법: 앱 실행·광고 요청·결제·구매 복원·평점 기능 이용 시 HTTPS 통신. 결제 서버가 주기적으로 Google의 환불 내역을 확인합니다.<br>보유 기간: Google 정책에 따름<br>거부 방법: 유료 구매와 평점 작성을 선택하지 않을 수 있습니다. 앱 시작 시 광고 동의 확인이 이루어지며 광고 개인정보 설정은 3항을 참고하세요.</li><li><b>Cloudflare, Inc. (cloudflare.com/privacypolicy)</b><br>국가: 미국 및 Cloudflare 서버 소재국<br>항목: 2항의 결제·환불 확인 항목과 접속 IP<br>목적: 결제 검증, 중복 지급 방지, 환불 회수<br>시기·방법: 구매 시작·검증·복원, 멤버십 만료 처리 및 구매 기록의 환불 확인 때 HTTPS로 전송<br>보유 기간: 지급 원장은 2항과 같이 자동 삭제 기한 없이 해시를 보관합니다. 환불 원장 항목은 저장 또는 갱신 후 200일에 삭제됩니다. Cloudflare가 별도로 처리하는 접속 정보는 Cloudflare의 정책이 적용됩니다.<br>거부 방법: 유료 구매와 복원은 선택입니다. 이미 구매한 기록의 환불 확인은 앱을 사용할 때 이어질 수 있습니다.</li><li><b>GitHub, Inc.</b><br>국가: 미국 등 서비스 처리 국가<br>항목: 접속 IP<br>목적·시기·방법: 공개 페이지 방문 시 HTTPS 접속 과정에서 웹 호스팅과 보안을 위해 처리<br>보유 기간·문의: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a><br>공개 웹사이트에 접속하지 않을 수 있습니다.</li></ul>
+<ul><li><b>Google LLC (privacy.google.com의 문의 양식)</b><br>국가: 미국 등 Google 데이터센터 소재국<br>항목: 2항의 Play 게임즈 계정 정보와 저장 기록, 광고·결제 정보, 인앱 평점 정보, 광고 동의 확인에 필요한 기기·앱 정보와 IP 주소 및 이용자가 이메일로 보낸 문의 자료. 구매 검증에 필요한 상품 ID와 구매 토큰을 결제 서버가 Google Play에 보냅니다.<br>목적: 게임 인증·백업·복원, 광고·동의 관리, 결제 확인·환불 처리, 평점 창, 문의 답변<br>시기·방법: 앱 실행·로그인·클라우드 조회·백업·복원·광고 요청·결제·구매 복원·평점 기능 이용 시 암호화된 네트워크 통신. 결제 서버가 주기적으로 Google의 환불 내역을 확인합니다.<br>보유 기간: Google 정책에 따름<br>거부 방법: 5항에 따라 클라우드 백업을 끌 수 있습니다. 유료 구매와 평점 작성을 선택하지 않을 수 있습니다. 앱 시작 시 광고 동의 확인이 이루어지며 광고 개인정보 설정은 3항을 참고하세요.</li><li><b>Cloudflare, Inc. (cloudflare.com/privacypolicy)</b><br>국가: 미국 및 Cloudflare 서버 소재국<br>항목: 2항의 결제·환불 확인 항목과 접속 IP<br>목적: 결제 검증, 중복 지급 방지, 환불 회수<br>시기·방법: 구매 시작·검증·복원, 멤버십 만료 처리 및 구매 기록의 환불 확인 때 HTTPS로 전송<br>보유 기간: 지급 원장은 2항과 같이 자동 삭제 기한 없이 해시를 보관합니다. 환불 원장 항목은 저장 또는 갱신 후 200일에 삭제됩니다. Cloudflare가 별도로 처리하는 접속 정보는 Cloudflare의 정책이 적용됩니다.<br>거부 방법: 유료 구매와 복원은 선택입니다. 이미 구매한 기록의 환불 확인은 앱을 사용할 때 이어질 수 있습니다.</li><li><b>GitHub, Inc.</b><br>국가: 미국 등 서비스 처리 국가<br>항목: 접속 IP<br>목적·시기·방법: 공개 페이지 방문 시 HTTPS 접속 과정에서 웹 호스팅과 보안을 위해 처리<br>보유 기간·문의: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a><br>공개 웹사이트에 접속하지 않을 수 있습니다.</li></ul>
 
 <h2>5. 그 밖의 기능</h2>
 <ul>
 <li><b>인앱 평점</b>: 일정 기간 플레이 후 Google Play 공식 평점 창을 띄울 수 있습니다. 별점·리뷰는 Google Play가 처리하며 게임은 받지 않습니다. 작성은 선택이며 보상·불이익이 없습니다.</li>
 <li><b>로컬 알림</b>(기본 꺼짐): 설정에서 켠 경우에만 기기 안에서 무료 뽑기권 안내를 예약합니다. 알림 서버·푸시 토큰을 사용하지 않습니다.</li>
-<li><b>Google Play 게임즈</b>: 이 버전에서는 로그인과 클라우드 저장이 꺼져 있습니다. 다른 기기로 일반 플레이 기록을 옮길 때는 아래 기록 옮기기 코드를 이용할 수 있습니다.</li>
+<li><b>Google Play 게임즈</b>: 지원 버전에서는 기기의 Play 게임즈 설정에 따라 자동 로그인할 수 있습니다. 새 기기에서는 기존 저장 기록을 조회하고 복원할지 묻습니다. 「설정 → 클라우드 저장」에서 처음 저장하거나 복원을 승인한 뒤에만 주기적으로 또는 앱을 나갈 때 백업합니다. 「자동 저장 끄기」는 이후 자동 업로드를 중단합니다. 수동 저장과 불러오기는 계속 가능합니다. 연결하지 않아도 이 기기에서 플레이할 수 있습니다.</li>
 <li><b>세이브 코드</b>: 이용자가 직접 복사해 다른 기기로 옮길 때만 쓰이며 자동으로 전송되지 않습니다.</li>
 <li><b>안드로이드 백업</b>: 기기 백업 설정에 따라 앱 데이터가 이용자 본인의 Google 계정 백업에 포함될 수 있습니다. 결제 확인용 설치 식별자는 안드로이드 백업과 기기 간 전송에서 제외되는 앱 내부 저장소에 보관합니다.</li>
 </ul>
@@ -72,6 +73,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 
 <h2>7. 보유 기간과 삭제 방법</h2>
 <ul>
+<li>클라우드 사본은 앱 삭제나 자동 저장 중단으로 지워지지 않습니다. 삭제하려면 자동 저장을 끄고 Google Play 게임즈의 게임별 데이터 삭제 설정에서 해당 게임을 선택하세요. 삭제하면 다른 기기에서 복원할 수 없을 수 있습니다. 결제 확인 원장은 별도로 처리됩니다.</li>
 <li>기기 안 게임 기록: 앱을 삭제하거나 안드로이드 설정 › 앱 › 낚시왕 왕낚시 › 저장공간 › 데이터 삭제를 하면 즉시 지워집니다(웹은 브라우저 사이트 데이터 삭제). 게임 안 「플레이 기록 초기화」는 플레이 기록만 지우고 구매 기록은 남깁니다.</li>
 <li>게임 자체 계정이 없으므로 별도의 계정 삭제 절차는 없습니다. 지급·환불 원장과 문의 관련 정보의 열람·삭제 요청은 11항의 문의처로 접수할 수 있습니다. 관련 법령상 보유가 필요한 기록은 해당 기간 동안 보관할 수 있습니다.</li>
 <li>Google이나 Cloudflare가 별도로 처리한 정보에 대해서는 각 제공자의 정책과 문의 절차를 이용할 수 있습니다.</li>
@@ -93,7 +95,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 
 <h2>12. 변경</h2>
 <p>이 방침이 바뀌면 시행 7일 전(이용자 권리에 중요한 변경은 30일 전)부터 이 페이지에 알립니다.</p>
-<p><b>개정 이력</b><br>· 2026-12-07 최초 시행<br>· 2026-12-08 개정(앱 출시 전이라 사전 공지 기간 없이 시행): 주문 기록·문의 메일 보유 기간, 국외 이전 표(개인정보 보호법 제28조의8), 권리 행사 절차, 만 14세 미만 아동 안내, 앱 시작 시 광고 동의 상태 확인 추가<br>· 2026-12-09 개정(앱 출시 전): 환불·취소된 구매 회수를 위한 환불 원장(구매 토큰 해시·취소 시각·사유, 200일 보관), 선택 기능인 구글 Play 게임즈 로그인·클라우드 저장 추가<br>· 2026-12-13 개정(정식 출시 전): 설치 식별자, 지급·환불 원장의 보관 항목과 기한, 국외 이전, 보상형 광고와 현재 클라우드 저장 상태를 실제 앱 기준으로 정정</p>
+<p><b>개정 이력</b><br>· 2026-12-07 최초 시행<br>· 2026-12-08 개정(앱 출시 전이라 사전 공지 기간 없이 시행): 주문 기록·문의 메일 보유 기간, 국외 이전 표(개인정보 보호법 제28조의8), 권리 행사 절차, 만 14세 미만 아동 안내, 앱 시작 시 광고 동의 상태 확인 추가<br>· 2026-12-09 개정(앱 출시 전): 환불·취소된 구매 회수를 위한 환불 원장(구매 토큰 해시·취소 시각·사유, 200일 보관), 선택 기능인 구글 Play 게임즈 로그인·클라우드 저장 추가<br>· 2026-12-13 개정(정식 출시 전): 설치 식별자, 지급·환불 원장의 보관 항목과 기한, 국외 이전, 보상형 광고와 Play 게임즈의 계정 확인 및 선택적 클라우드 백업·복구·삭제 방법을 반영</p>
 </section>
 
 <hr>
@@ -105,7 +107,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <h2>1. Summary</h2>
 <ul>
 <li>The game does not require sign-up. During gameplay it does not ask for your name, email, phone number, precise location, contacts or photos. Section 2 describes data processed for ads and purchases.</li>
-<li>Game progress is stored on your device. Google Play Games cloud save is unavailable in this version. The purchase verification server keeps records needed to prevent duplicate delivery and recover refunded items.</li>
+<li>Progress is saved on your device. On supported Android builds, you can choose cloud backup after signing in to Google Play Games. The purchase verification server keeps records needed to prevent duplicate delivery and recover refunded items.</li>
 <li>The Android app uses rewarded ads (Google AdMob) and in-app purchases (Google Play Billing); Google and others may process the data described below.</li>
 </ul>
 
@@ -113,6 +115,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <table>
 <tr><th>Category</th><th>Data</th><th>Purpose</th><th>Processed by · Retention</th></tr>
 <tr><td>Game data (on device)</td><td>Level, gold, collection, equipment, settings, purchased items and transaction IDs, ticket sources, use, and mythic rewards and reversals by purchase, dates of free tickets, notification setting, first launch time, review-prompt count</td><td>Running the game, preventing duplicate rewards/purchases, timing the review prompt</td><td>Stored until you uninstall the app or clear its data. See section 5 for device backup and save codes, and the rows below for data used to verify purchases and refunds</td></tr>
+<tr><td>Play Games and Saved Games (supported Android builds)</td><td>Sign-in status, game-specific player ID and display name. Backups include level, catch count, collection, equipment, preferences, gameplay history, balances, transaction, refund and reward records that may contain order IDs and purchase tokens, and save time.</td><td>Account checks, cross-device play, prevention of duplicate grants and overwrites</td><td>Google Play Games stores snapshots by account under Google's retention and deletion policies. The linked player ID and recovery copies may remain on the device until you clear app data or uninstall.</td></tr>
 <tr><td>Rewarded ads (app only)</td><td>Device identifiers such as advertising ID and app set ID, device/app information, IP address (approximate location), ad interactions, diagnostics/performance data, consent status</td><td>Serving and measuring ads, fraud prevention, consent management</td><td>Google (AdMob and User Messaging Platform, UMP) under Google’s policies</td></tr>
 <tr><td>In-app purchases (app only)</td><td>Payment method and account information</td><td>Processing payments</td><td>Google Play · the developer never receives card or bank details</td></tr>
 <tr><td>Purchase verification (app only)</td><td>A verification request sends the product ID, transaction platform, Google Play purchase token and a random installation identifier created on the device at the first verification. The app sends the purchase token to process an expired membership. The server sends the product ID and token to Google Play to verify the purchase, processes the purchase time, quantity, status and order ID returned by Google, and returns the result to the app.</td><td>Verifying purchases, preventing duplicate delivery across installations, and allowing re-purchase of an expired 30-day membership</td><td>Cloudflare Workers processes the requests. For transactions that reserve delivery, the Cloudflare Durable Objects delivery ledger (DELIVERY) identifies the purchase by its SHA-256 token hash and keeps the SHA-256 hash of the installation identifier. The ledger keeps neither original value and has no automatic expiration configured in the code. See section 11 for requests about this ledger.</td></tr>
@@ -134,17 +137,17 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 <h2>4. Sharing and processors</h2>
 <p>The developer does not sell personal data. The services below process data needed for app features such as ads, purchase verification and refund recovery.</p>
 <ul>
-<li><b>Google LLC</b> (USA): AdMob ads and UMP consent, Google Play Billing, Google Play in-app review. Transmitted over the network while you use the app; retained under Google’s policies.</li>
+<li><b>Google LLC</b> (USA): AdMob ads and UMP consent, Google Play Billing, in-app review, Play Games authentication and Saved Games. Transmitted over the network while you use the app; retained under Google’s policies.</li>
 <li><b>Cloudflare, Inc.</b> (USA, global servers): hosts the purchase verification server and processes the delivery and refund ledgers. The transfers are described below.</li>
 </ul>
 <p><b>International transfers</b> (Article 28-8 of Korea’s Personal Information Protection Act)</p>
-<ul><li><b>Google LLC (contact form at privacy.google.com)</b><br>Countries: the USA and other countries with Google data centers<br>Data: ad and billing data in section 2, in-app review data, device/app information and IP address used to check ad consent, and support information users send by email. The purchase server sends the product ID and token to Google Play to verify the purchase.<br>Purpose: ads and consent, billing and refunds, in-app review, answering support requests<br>When and how: over HTTPS on app launch, ad requests, purchases, purchase restoration and use of the review feature. The purchase server periodically checks Google for refunds.<br>Retention: under Google’s policies<br>Choices: purchases and reviews are optional. The app checks ad consent on launch. See section 3 for ad privacy controls.</li><li><b>Cloudflare, Inc. (cloudflare.com/privacypolicy)</b><br>Countries: the USA and other countries with Cloudflare servers<br>Data: purchase verification and refund check data in section 2 and the connecting IP address<br>Purpose: purchase verification, duplicate-delivery prevention and refund recovery<br>When and how: over HTTPS when starting, verifying or restoring a purchase, processing membership expiration, or checking purchase records for refunds<br>Retention: the delivery ledger keeps hashes without automatic expiration as described in section 2. Refund ledger entries expire 200 days after being written or updated. Cloudflare’s policy governs access data it processes separately.<br>Choices: paid purchases and purchase restoration are optional. The app may continue checking existing purchases for refunds while you use it.</li><li><b>GitHub, Inc.</b><br>Countries: the USA and other countries where GitHub processes data<br>Data: connecting IP address<br>Purpose, when and how: hosting and security when you visit public pages over HTTPS<br>Retention and requests: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a><br>You can choose not to visit the public website.</li></ul>
+<ul><li><b>Google LLC (contact form at privacy.google.com)</b><br>Countries: the USA and other countries with Google data centers<br>Data: Play Games profile and saved game data, ad and billing data in section 2, in-app review data, device/app information and IP address used to check ad consent, and support information users send by email. The purchase server sends the product ID and token to Google Play to verify the purchase.<br>Purpose: authentication, backup and recovery, ads and consent, billing and refunds, in-app review and support<br>When and how: encrypted connections at launch, sign-in, cloud lookup, backup and restore, ad requests, purchases, purchase restoration and review. The purchase server periodically checks Google for refunds.<br>Retention: under Google’s policies<br>Choices: see section 5 to turn off automatic backup. Purchases and reviews are optional. The app checks ad consent on launch. See section 3 for ad privacy controls.</li><li><b>Cloudflare, Inc. (cloudflare.com/privacypolicy)</b><br>Countries: the USA and other countries with Cloudflare servers<br>Data: purchase verification and refund check data in section 2 and the connecting IP address<br>Purpose: purchase verification, duplicate-delivery prevention and refund recovery<br>When and how: over HTTPS when starting, verifying or restoring a purchase, processing membership expiration, or checking purchase records for refunds<br>Retention: the delivery ledger keeps hashes without automatic expiration as described in section 2. Refund ledger entries expire 200 days after being written or updated. Cloudflare’s policy governs access data it processes separately.<br>Choices: paid purchases and purchase restoration are optional. The app may continue checking existing purchases for refunds while you use it.</li><li><b>GitHub, Inc.</b><br>Countries: the USA and other countries where GitHub processes data<br>Data: connecting IP address<br>Purpose, when and how: hosting and security when you visit public pages over HTTPS<br>Retention and requests: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a><br>You can choose not to visit the public website.</li></ul>
 
 <h2>5. Other features</h2>
 <ul>
 <li><b>In-app review</b>: after some playtime the app may show Google Play’s official review dialog. Ratings and reviews are handled by Google Play; the game does not receive them. Reviewing is optional, with no rewards or penalties.</li>
 <li><b>Local notifications</b> (off by default): only when you turn them on, a free-ticket reminder is scheduled on your device. No notification server or push token is used.</li>
-<li><b>Google Play Games</b>: sign-in and cloud save are disabled in this version. You can move ordinary game progress to another device using the save code described below.</li>
+<li><b>Google Play Games</b>: supported versions may sign in automatically depending on Play Games settings. A new device can check for an existing save and ask before restoring it. Periodic and background uploads only start after you first save in Settings → Cloud save or agree to restore. Turning off automatic saves stops future automatic uploads. Manual saves and restores are still available. You can play locally without linking.</li>
 <li><b>Save code</b>: used only when you copy it yourself to move to another device; it is never sent automatically.</li>
 <li><b>Android backup</b>: depending on your device backup settings, app data may be included in your own Google account backup. The purchase verification installation identifier is kept in app storage excluded from Android backup and device-to-device transfer.</li>
 </ul>
@@ -154,6 +157,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 
 <h2>7. Retention and deletion</h2>
 <ul>
+<li>Uninstalling or turning off automatic saves does not erase cloud copies. To delete them, disable automatic saves and use the per-game data deletion controls in Google Play Games. This can prevent future recovery. Purchase verification ledgers are separate.</li>
 <li>On-device game data is deleted immediately when you uninstall the app or clear its data (Android Settings › Apps › 낚시왕 왕낚시 › Storage › Clear data; on the web, clear the site data). The in-game “reset play record” clears gameplay only and keeps purchase records.</li>
 <li>The game has no account of its own, so there is no separate account deletion process. Contact us under section 11 to request access to or deletion of delivery, refund or support information. Records required by law may be kept for the applicable period.</li>
 <li>For information that Google or Cloudflare processes separately, consult the provider’s policies and contact procedures.</li>
@@ -175,7 +179,7 @@ a{overflow-wrap:anywhere}hr{margin:40px 0;border:0;border-top:2px dashed #d9c3a0
 
 <h2>12. Changes</h2>
 <p>If this policy changes, we will post a notice on this page at least 7 days before it takes effect (30 days for changes important to your rights).</p>
-<p><b>Revision history</b><br>· 2026-12-07 first version<br>· 2026-12-08 revised (before the app launch, so without a notice period): retention of order records and support emails, international transfer table (PIPA Article 28-8), procedure for exercising rights, guidance for children under 14, ad-consent status check on app launch<br>· 2026-12-09 revised (before the app launch): added the refund ledger for taking back refunded or canceled purchases (token hash, void time, reason; kept 200 days), and the optional Google Play Games sign-in and cloud save<br>· 2026-12-13 revised (before public launch): aligned the installation identifier, delivery and refund ledger fields and retention, international transfers, rewarded ads, and current cloud-save availability with the app</p>
+<p><b>Revision history</b><br>· 2026-12-07 first version<br>· 2026-12-08 revised (before the app launch, so without a notice period): retention of order records and support emails, international transfer table (PIPA Article 28-8), procedure for exercising rights, guidance for children under 14, ad-consent status check on app launch<br>· 2026-12-09 revised (before the app launch): added the refund ledger for taking back refunded or canceled purchases (token hash, void time, reason; kept 200 days), and the optional Google Play Games sign-in and cloud save<br>· 2026-12-13 revised (before public launch): aligned the installation identifier, delivery and refund ledger fields and retention, international transfers, rewarded ads, and optional Play Games authentication, backup, restore and deletion controls with the app</p>
 </section>
 </body>
 </html>
